@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081518">
+  <title>夜间观察员 · Night Observer</title>
+  <link rel="icon" href="./art/mark.svg?inline">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-view="menu">
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3 21 12 5 21Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="headphones" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 1 1 18 0v4"/><rect x="3" y="13" width="4.5" height="8" rx="1.5"/><rect x="16.5" y="13" width="4.5" height="8" rx="1.5"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-9v4"/></symbol>
+    <symbol id="glass" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h11l7 9v6H2zM7 9l4-3m-4 7 6-5"/></symbol>
+  </svg>
+  <main>
+    <div class="cover"></div>
+    <canvas id="drive" aria-label="越野车驾驶位，拖动观察四周"></canvas>
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <header>
+      <div class="brand">
+        <img src="./art/mark.svg?inline" alt="" width="45" height="45">
+        <div>雾松自然保护区<small>WUSONG RESERVE</small></div>
+      </div>
+      <div id="nightInfo"><i></i>第一夜 <span>雾松林道</span><time id="timer">00:00</time></div>
+      <nav>
+        <button id="pauseBtn" class="round" aria-label="暂停" title="暂停 (Esc)"><svg><use href="#pause"/></svg></button>
+        <button id="speaker" class="round" aria-label="静音" title="静音 (M)"><svg><use href="#sound"/></svg></button>
+        <button id="expand" class="round" aria-label="全屏" title="全屏 (F)"><svg><use href="#full"/></svg></button>
+      </nav>
+    </header>
+    <section id="menu">
+      <div class="overline"><b></b>NIGHT OBSERVER</div>
+      <h1>夜间观察员</h1>
+      <div class="chapter"><span>第一夜</span><i></i>雾松林道</div>
+      <p>隔着一扇车窗，录下巨兽完整的鸣声。</p>
+      <div class="actions">
+        <button class="primary" id="begin"><svg><use href="#play"/></svg><span>开始观察</span></button>
+        <button id="guide" class="ghost"><svg><use href="#book"/></svg>操作说明</button>
+      </div>
+      <div id="loadError" role="alert"></div>
+    </section>
+    <div class="bottom"><span><svg><use href="#headphones"/></svg>建议佩戴耳机体验</span><small>DEMO　/　0.1</small></div>
+    <section id="hud" hidden>
+      <div id="prompt"><strong></strong><span></span></div>
+      <button id="leave" class="ghost" hidden><kbd>E</kbd><span>带着录音离开</span></button>
+      <div class="console">
+        <div class="instrument">
+          <div class="row"><svg><use href="#wave"/></svg>野外录音机 <div id="recordStatus">待机</div><time id="tapeTime">00:00</time></div>
+          <canvas width="620" height="84" id="signal"></canvas>
+          <div class="notes"><span>前奏</span><span>主鸣</span><span>尾音</span></div>
+        </div>
+        <div class="controls">
+          <span><kbd>↓</kbd>降窗</span><span><kbd>↑</kbd>升窗</span><span><kbd>空格</kbd>按住录音</span><span>拖动环视</span>
+        </div>
+        <div class="instrument pane">
+          <div class="row"><svg><use href="#glass"/></svg>侧窗 <strong id="percent">已关严</strong></div>
+          <div class="scale"><div id="level"></div></div>
+          <div id="quality">隔着玻璃</div>
+        </div>
+      </div>
+    </section>
+    <section id="result" hidden>
+      <div id="tag" class="overline"></div>
+      <h2 id="verdict"></h2>
+      <p id="report"></p>
+      <div id="deck">
+        <div class="row"><button id="previous" aria-label="上一段">‹</button><span id="take"></span><button id="next" aria-label="下一段">›</button><time id="elapsed"></time></div>
+        <button class="rewind" aria-label="播放录音" id="listen"><svg><use href="#play"/></svg><canvas width="720" height="110" id="waveform"></canvas></button>
+        <div class="row"><span id="assessment"></span><a id="export" download><svg><use href="#download"/></svg>保存 WAV</a></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="retry"><svg><use href="#again"/></svg>再试一夜</button>
+        <button class="ghost" id="back">返回标题</button>
+      </div>
+    </section>
+    <dialog id="help">
+      <button class="round" aria-label="关闭说明" id="closeHelp"><svg><use href="#close"/></svg></button>
+      <div class="overline">FIELD GUIDE</div>
+      <h2>观察手册</h2>
+      <p>在雨夜的车里，录下一次完整的鸣叫，安全带回保护区。</p>
+      <dl>
+        <dt><kbd>鼠标拖动</kbd></dt><dd>转头环视，留意林间的动作。</dd>
+        <dt><kbd>↓</kbd><kbd>↑</kbd></dt><dd>按住降窗或升窗，松开即停。开得越大，听得越清，关严也越慢。</dd>
+        <dt><kbd>空格</kbd></dt><dd>按住录音，松开保存。试着在一段录音里录清前奏、主鸣和尾音。</dd>
+        <dt><kbd>E</kbd></dt><dd>出现离开提示后可安全离开，回听已录下的声音。</dd>
+      </dl>
+      <p class="warning">巨兽回头时留意距离。它贴近的那一刻，侧窗要关严。</p>
+      <div class="actions">
+        <button class="primary" id="resume">知道了</button>
+        <button id="quit" class="ghost">返回标题</button>
+      </div>
+    </dialog>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
